@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EatTheWhat 🍔</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  }
+
+  /* ── SUBTLE GREY BLOBS ── */
+  .blob { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+  .b1 { width: 600px; height: 600px; background: #fff; opacity: 0.04; top: -250px; right: -150px; animation: drift1 14s ease-in-out infinite alternate; }
+  .b2 { width: 500px; height: 500px; background: #fff; opacity: 0.03; bottom: -200px; left: -120px; animation: drift2 17s ease-in-out infinite alternate; }
+  .b3 { width: 300px; height: 300px; background: #fff; opacity: 0.02; top: 40%; left: 38%; animation: drift3 11s ease-in-out infinite alternate; }
+  .b4 { width: 0; height: 0; }
+  .b5 { width: 0; height: 0; }
+
+  @keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(50px,35px); } }
+  @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-40px,-50px); } }
+  @keyframes drift3 { from { transform: translate(0,0); } to { transform: translate(25px,-25px); } }
+
+  /* ══════════════════ PAGE 1 ══════════════════ */
+  #page1 {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 20px; position: relative; z-index: 1;
+  }
+
+  .brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
+
+  .brand-eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.32em; text-transform: uppercase;
+    color: #fff; font-weight: 700; margin-bottom: 10px;
+    background: rgba(255,255,255,0.08); padding: 5px 16px; border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    font-weight: 800; line-height: 0.9; letter-spacing: -3px;
+  }
+
+  .h1-eat { color: #fff; }
+  .h1-the { color: rgba(255,255,255,0.4); display: inline-block; transform: rotate(-3deg); }
+  .h1-what { display: block; color: #fff; }
+  .logo-dot {
+    display: inline-block; width: 14px; height: 14px;
+    background: #fff; border-radius: 50%; margin-left: 6px; vertical-align: super;
+    animation: pop 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes pop { from { transform: scale(1); opacity: 1; } to { transform: scale(1.5); opacity: 0.5; } }
+
+  .subtitle {
+    color: rgba(255,255,255,0.4); font-size: 1rem; margin: 20px 0 12px;
+    font-weight: 300; letter-spacing: 0.03em; text-align: center;
+  }
+
+  .time-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 100px; padding: 7px 20px; font-size: 0.78rem;
+    color: rgba(255,255,255,0.5); margin-bottom: 44px; letter-spacing: 0.06em;
+  }
+  .time-badge span { color: #fff; font-weight: 700; }
+
+  /* ── MOOD GRID — black/white alternating ── */
+  .mood-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; max-width: 580px; width: 100%;
+  }
+
+  .mood-btn {
+    border: none; border-radius: 22px; padding: 22px 10px;
+    cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .mood-btn:active { transform: scale(0.95); }
+
+  .mood-emoji { font-size: 2.2rem; }
+  .mood-label {
+    font-family: 'Syne', sans-serif; font-size: 0.72rem;
+    font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* Alternating white/dark buttons */
+  .m-happy    { background: #fff; color: #000; box-shadow: 0 8px 30px rgba(255,255,255,0.2); }
+  .m-happy:hover { transform: translateY(-6px) scale(1.06); box-shadow: 0 18px 50px rgba(255,255,255,0.35); }
+  .m-sad      { background: #1a1a1a; color: #fff; border: 1.5px solid rgba(255,255,255,0.15); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .m-sad:hover { transform: translateY(-6px) scale(1.06); background: #222; box-shadow: 0 18px 50px rgba(255,255,255,0.1); }
+  .m-stressed { background: #fff; color: #000; box-shadow: 0 8px 30px rgba(255,255,255,0.2); }
+  .m-stressed:hover { transform: translateY(-6px) scale(1.06); box-shadow: 0 18px 50px rgba(255,255,255,0.35); }
+  .m-annoyed  { background: #1a1a1a; color: #fff; border: 1.5px solid rgba(255,255,255,0.15); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .m-annoyed:hover { transform: translateY(-6px) scale(1.06); background: #222; box-shadow: 0 18px 50px rgba(255,255,255,0.1); }
+  .m-fear     { background: #fff; color: #000; box-shadow: 0 8px 30px rgba(255,255,255,0.2); }
+  .m-fear:hover { transform: translateY(-6px) scale(1.06); box-shadow: 0 18px 50px rgba(255,255,255,0.35); }
+  .m-depressed { background: #1a1a1a; color: #fff; border: 1.5px solid rgba(255,255,255,0.15); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .m-depressed:hover { transform: translateY(-6px) scale(1.06); background: #222; box-shadow: 0 18px 50px rgba(255,255,255,0.1); }
+  .m-surprised { background: #fff; color: #000; box-shadow: 0 8px 30px rgba(255,255,255,0.2); }
+  .m-surprised:hover { transform: translateY(-6px) scale(1.06); box-shadow: 0 18px 50px rgba(255,255,255,0.35); }
+  .m-lonely   { background: #1a1a1a; color: #fff; border: 1.5px solid rgba(255,255,255,0.15); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .m-lonely:hover { transform: translateY(-6px) scale(1.06); background: #222; box-shadow: 0 18px 50px rgba(255,255,255,0.1); }
+  .m-idk      { background: #fff; color: #000; box-shadow: 0 8px 30px rgba(255,255,255,0.2); }
+  .m-idk:hover { transform: translateY(-6px) scale(1.06); box-shadow: 0 18px 50px rgba(255,255,255,0.35); }
+
+  /* ── LOADER ── */
+  #loader {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #000; align-items: center; justify-content: center;
+    flex-direction: column; gap: 24px;
+  }
+  #loader.active { display: flex; }
+
+  .loader-ring {
+    width: 90px; height: 90px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: #fff;
+    animation: spin 0.7s linear infinite;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-inner-emoji { font-size: 2.4rem; position: absolute; }
+  .loader-text {
+    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+    color: rgba(255,255,255,0.5); text-align: center;
+  }
+  .loader-bar { width: 220px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .loader-bar-fill {
+    height: 100%; width: 0%;
+    background: #fff;
+    animation: loadfill 1.4s ease forwards; border-radius: 10px;
+  }
+  @keyframes loadfill { to { width: 100%; } }
+
+  /* ══════════════════ PAGE 2 ══════════════════ */
+  #page2 { display: none; min-height: 100vh; padding: 36px 24px 80px; position: relative; z-index: 1; }
+  #page2.active { display: block; }
+
+  .p2-header {
+    max-width: 980px; margin: 0 auto 36px;
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 14px;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 100px; padding: 10px 22px;
+    font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700; color: #fff;
+    cursor: pointer; letter-spacing: 0.06em;
+    transition: all 0.2s; display: flex; align-items: center; gap: 7px;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.14); transform: translateX(-3px); }
+
+  .p2-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .p2-mood-tag {
+    font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 800;
+    padding: 8px 20px; border-radius: 100px; letter-spacing: 0.02em;
+    background: #fff; color: #000;
+  }
+
+  .p2-time-tag {
+    font-size: 0.8rem; color: rgba(255,255,255,0.4); letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.06); padding: 6px 14px; border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .shuffle-btn {
+    background: #fff; color: #000; border: none;
+    border-radius: 100px; padding: 12px 26px;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; letter-spacing: 0.07em; text-transform: uppercase;
+    transition: all 0.22s; display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 6px 24px rgba(255,255,255,0.2);
+  }
+  .shuffle-btn:hover { transform: scale(1.06); background: #e8e8e8; box-shadow: 0 10px 40px rgba(255,255,255,0.35); }
+
+  .vibe-line {
+    max-width: 980px; margin: 0 auto 40px;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 800; line-height: 1.15; color: #fff;
+  }
+
+  /* ── FOOD CARDS ── */
+  .food-grid {
+    max-width: 980px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .food-card {
+    border-radius: 28px; overflow: hidden;
+    transition: transform 0.32s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.32s;
+    animation: cardIn 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: #111;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(50px) scale(0.85); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .food-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 24px 60px rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  /* card colour classes become greyscale tones */
+  .card-c0 { background: #0f0f0f; }
+  .card-c1 { background: #141414; }
+  .card-c2 { background: #111; }
+  .card-c3 { background: #0d0d0d; }
+  .card-c4 { background: #131313; }
+
+  .card-img-wrap { position: relative; height: 200px; overflow: hidden; }
+  .card-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease; display: block;
+    filter: grayscale(30%);
+  }
+  .food-card:hover .card-img { transform: scale(1.08); filter: grayscale(0%); }
+  .card-img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.8) 100%);
+  }
+  .card-colour-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.2); }
+
+  .card-img-wrap::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg,#111 25%,#1a1a1a 50%,#111 75%);
+    background-size: 200% 100%; animation: shimmer 1.5s infinite; z-index: 0;
+  }
+  .card-img-wrap img { position: relative; z-index: 1; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  .card-body { padding: 18px 22px 22px; }
+
+  .food-name {
+    font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800;
+    margin-bottom: 6px; letter-spacing: -0.02em; color: #fff;
+  }
+
+  .food-desc {
+    font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-bottom: 18px;
+    line-height: 1.55; font-weight: 300;
+  }
+
+  .order-label {
+    font-size: 0.67rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 9px; font-weight: 600;
+  }
+
+  .delivery-links { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .dl-link {
+    text-decoration: none; border-radius: 100px;
+    padding: 6px 14px; font-size: 0.72rem; font-weight: 700;
+    font-family: 'Syne', sans-serif; letter-spacing: 0.04em;
+    transition: all 0.18s; white-space: nowrap;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.05);
+  }
+  .dl-link:hover { background: #fff; color: #000; border-color: #fff; box-shadow: 0 4px 16px rgba(255,255,255,0.3); transform: translateY(-1px); }
+
+  .food-grid.flipping .food-card { animation: flipOut 0.18s ease forwards; }
+  @keyframes flipOut { to { opacity: 0; transform: scale(0.8) translateY(-15px); } }
+
+  @media (max-width: 500px) {
+    h1 { letter-spacing: -2px; }
+    .mood-grid { gap: 8px; }
+    .mood-btn { padding: 16px 8px; border-radius: 18px; }
+    .mood-emoji { font-size: 1.6rem; }
+    .mood-label { font-size: 0.63rem; }
+    .food-grid { grid-template-columns: 1fr; }
+    .card-img-wrap { height: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<div class="blob b4"></div>
+
+<!-- ══ PAGE 1 ══ -->
+<section id="page1">
+  <div class="brand">
+    <span class="brand-eyebrow">✦ mood-based food finder ✦</span>
+    <h1>
+      <span class="h1-eat">Eat</span><span class="h1-the">The</span><span class="logo-dot"></span>
+      <span class="h1-what">What?</span>
+    </h1>
+  </div>
+
+  <p class="subtitle">Pick your vibe. We'll pick your plate.</p>
+  <div class="time-badge">🕐 Right now it's <span id="timeslot-badge">—</span></div>
+
+  <div class="mood-grid">
+    <button class="mood-btn m-happy"    onclick="selectMood('Happy','😄','#FFD60A')"><span class="mood-emoji">😄</span><span class="mood-label">Happy</span></button>
+    <button class="mood-btn m-sad"      onclick="selectMood('Sad','😢','#0A84FF')"><span class="mood-emoji">😢</span><span class="mood-label">Sad</span></button>
+    <button class="mood-btn m-stressed" onclick="selectMood('Stressed','😤','#FF2D55')"><span class="mood-emoji">😤</span><span class="mood-label">Stressed</span></button>
+    <button class="mood-btn m-annoyed"  onclick="selectMood('Annoyed','😠','#FF6B00')"><span class="mood-emoji">😠</span><span class="mood-label">Annoyed</span></button>
+    <button class="mood-btn m-fear"     onclick="selectMood('Fear','😨','#BF5AF2')"><span class="mood-emoji">😨</span><span class="mood-label">Fear</span></button>
+    <button class="mood-btn m-depressed" onclick="selectMood('Depressed','😞','#6E40C9')"><span class="mood-emoji">😞</span><span class="mood-label">Depressed</span></button>
+    <button class="mood-btn m-surprised" onclick="selectMood('Surprised','😲','#00FFD1')"><span class="mood-emoji">😲</span><span class="mood-label">Surprised</span></button>
+    <button class="mood-btn m-lonely"   onclick="selectMood('Lonely','🥺','#FF2D8A')"><span class="mood-emoji">🥺</span><span class="mood-label">Lonely</span></button>
+    <button class="mood-btn m-idk"      onclick="selectMood('Idk','🤷','#C8FF00')"><span class="mood-emoji">🤷</span><span class="mood-label">I don't know</span></button>
+  </div>
+</section>
+
+<!-- ══ LOADER ══ -->
+<div id="loader">
+  <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+    <div class="loader-ring"></div>
+    <span class="loader-inner-emoji" id="loaderEmoji">🍕</span>
+  </div>
+  <div class="loader-text" id="loaderText">Reading your vibes...</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loadFill"></div></div>
+</div>
+
+<!-- ══ PAGE 2 ══ -->
+<section id="page2">
+  <div class="p2-header">
+    <button class="back-btn" onclick="goBack()">← Change Mood</button>
+    <div class="p2-meta">
+      <span class="p2-mood-tag" id="moodTag">😄 Happy</span>
+      <span class="p2-time-tag" id="timeTag">• Morning</span>
+    </div>
+    <button class="shuffle-btn" onclick="shuffleCards()">🔀 Shuffle</button>
+  </div>
+
+  <div class="vibe-line" id="vibeLine"></div>
+  <div class="food-grid" id="foodGrid"></div>
+</section>
+
+<script>
+/* ─── CARD COLOUR PALETTES ─── */
+const CARD_COLOURS = [
+  ['#FF2D55','#FF6B00'],
+  ['#BF5AF2','#FF2D8A'],
+  ['#C8FF00','#00FFD1'],
+  ['#FFD60A','#FF6B00'],
+  ['#0A84FF','#00FFD1'],
+  ['#FF2D8A','#BF5AF2'],
+  ['#30D158','#C8FF00'],
+  ['#FF6B00','#FFD60A'],
+];
+
+/* ─── UNSPLASH FOOD IMAGES (reliable, no API key) ─── */
+const FOOD_IMAGES = {
+  'Acai Bowl':          'https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600&q=80',
+  'Masala Omelette':    'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=80',
+  'Mango Smoothie':     'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=600&q=80',
+  'Avocado Toast':      'https://images.unsplash.com/photo-1541519227354-08fa5d50c820?w=600&q=80',
+  'Poha':               'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&q=80',
+  'Pancakes':           'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+  'Fresh Fruit Bowl':   'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600&q=80',
+  'Cold Brew':          'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
+  'Sushi Platter':      'https://images.unsplash.com/photo-1553621042-f6e147245754?w=600&q=80',
+  'Tacos':              'https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?w=600&q=80',
+  'Pasta Arrabbiata':   'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80',
+  'Caesar Salad':       'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=600&q=80',
+  'Paneer Tikka':       'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&q=80',
+  'Falafel Wrap':       'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80',
+  'Smoothie Bowl':      'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600&q=80',
+  'Pizza':              'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+  'Pani Puri':          'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Nachos & Salsa':     'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80',
+  'Spring Rolls':       'https://images.unsplash.com/photo-1609861216896-5a3f1d09c41a?w=600&q=80',
+  'Butter Chicken':     'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80',
+  'Chaat':              'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Fries & Dip':        'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80',
+  'Momos':              'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=600&q=80',
+  'Ice Cream':          'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80',
+  'Waffles':            'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80',
+  'Biryani':            'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
+  'Mac & Cheese':       'https://images.unsplash.com/photo-1543339494-b4cd4f7ba686?w=600&q=80',
+  'Dark Chocolate':     'https://images.unsplash.com/photo-1548907040-4bea42f99c1e?w=600&q=80',
+  'Hot Cocoa':          'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=600&q=80',
+  'Mango Kulfi':        'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=600&q=80',
+  'Maggi':              'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80',
+  'Masala Chai':        'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Khichdi':            'https://images.unsplash.com/photo-1645177628172-a94c1f96didb?w=600&q=80',
+  'Banana Shake':       'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=600&q=80',
+  'Toast with Jam':     'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80',
+  'Upma':               'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&q=80',
+  'Oats with Honey':    'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Dal Rice':           'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Grilled Cheese':     'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80',
+  'Tomato Soup':        'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80',
+  'Curd Rice':          'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Aloo Paratha':       'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Rajma Chawal':       'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Pasta with Butter':  'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80',
+  'Sambar Idli':        'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Hot Chocolate':      'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=600&q=80',
+  'Cheese Pizza':       'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+  'Pakora + Chai':      'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Ramen':              'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80',
+  'Garlic Bread':       'https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=600&q=80',
+  'Momos with Chutney': 'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=600&q=80',
+  'Maggi at Midnight':  'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80',
+  'Ice Cream Tub':      'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80',
+  'Warm Milk + Banana': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80',
+  'Cheese Toast':       'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80',
+  'Halwa':              'https://images.unsplash.com/photo-1602253057119-44d745d9b860?w=600&q=80',
+  'Chocolate Brownie':  'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80',
+  'Cup Noodles':        'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80',
+  'Green Smoothie':     'https://images.unsplash.com/photo-1490885578174-acda8905c2c6?w=600&q=80',
+  'Banana + Peanut Butter': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+  'Granola + Yoghurt':  'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Idli + Coconut Chutney': 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Oats Porridge':      'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Quinoa Bowl':        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',
+  'Lemon Rice':         'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Grilled Chicken Wrap': 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80',
+  'Fruit Chaat':        'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600&q=80',
+  'Dal + Roti':         'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Palak Paneer':       'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&q=80',
+  'Sprout Salad':       'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',
+  'Chicken Biryani':    'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
+  'Herbal Tea + Biscuits': 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Nuts & Dried Fruit': 'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=600&q=80',
+  'Popcorn':            'https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=600&q=80',
+  'Rajma':              'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Ginger Lemon Tea':   'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=600&q=80',
+  'Hummus + Pita':      'https://images.unsplash.com/photo-1543340904-0d1260d9e63b?w=600&q=80',
+  'Dosa':               'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Warm Milk':          'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80',
+  'Chamomile Tea':      'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=600&q=80',
+  'Banana':             'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&q=80',
+  'Oats Cookie':        'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80',
+  'Spicy Masala Chai':  'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Chilli Paratha':     'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Medu Vada':          'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Ginger Shot':        'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Aloo Puri':          'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Masala Dosa':        'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Spicy Biryani':      'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
+  'Pepper Chicken':     'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80',
+  'Hot Wings':          'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80',
+  'Schezwan Fried Rice':'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&q=80',
+  'Chilli Paneer':      'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&q=80',
+  'Pav Bhaji':          'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Mutton Curry':       'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80',
+  'Samosa':             'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Spicy Momos':        'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=600&q=80',
+  'Jalapeño Pizza':     'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+  'Bhel Puri':          'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Spicy Ramen':        'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80',
+  'Corn on the Cob':    'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=600&q=80',
+  'Spicy Nachos':       'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80',
+  'Spicy Chocolate':    'https://images.unsplash.com/photo-1548907040-4bea42f99c1e?w=600&q=80',
+  'Hot Toddy Tea':      'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=600&q=80',
+  'Spicy Cheese Toast': 'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80',
+  'Instant Ramen':      'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80',
+  'Spicy Chips':        'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80',
+  'Warm Oats':          'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Ginger Tea':         'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Toast':              'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80',
+  'Apple + Peanut Butter': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+  'Grilled Chicken':    'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80',
+  'Palak Dal':          'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&q=80',
+  'Roti + Sabzi':       'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Coconut Water':      'https://images.unsplash.com/photo-1526318472351-c75fcf070305?w=600&q=80',
+  'Vegetable Soup':     'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80',
+  'Kheer':              'https://images.unsplash.com/photo-1602253057119-44d745d9b860?w=600&q=80',
+  'Bread Pudding':      'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80',
+  'Nuts':               'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=600&q=80',
+  'Warm Milk + Honey':  'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80',
+  'Lavender Latte':     'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
+  'Light Khichdi':      'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Shakshuka':          'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=80',
+  'French Toast':       'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80',
+  'Exotic Fruit Platter': 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600&q=80',
+  'Avocado Eggs Benedict': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=80',
+  'Masala French Press': 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
+  'Coconut Pancakes':   'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+  'Stuffed Paratha':    'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Fusion Bowl':        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',
+  'Sushi Burrito':      'https://images.unsplash.com/photo-1553621042-f6e147245754?w=600&q=80',
+  'Korean BBQ Bowl':    'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80',
+  'Poke Bowl':          'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80',
+  'Thai Curry':         'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=600&q=80',
+  'Loaded Burrito':     'https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?w=600&q=80',
+  'Birria Tacos':       'https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?w=600&q=80',
+  'Cheese Fondue':      'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80',
+  'Loaded Nachos':      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80',
+  'Tapas Platter':      'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80',
+  'Mixed Platter':      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80',
+  'Truffle Fries':      'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80',
+  'Dim Sum Selection':  'https://images.unsplash.com/photo-1609861216896-5a3f1d09c41a?w=600&q=80',
+  'Midnight Waffle Stack': 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80',
+  'Cookie Dough Ice Cream': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80',
+  'Loaded Brownie Sundae': 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80',
+  'Late Night Biriyani': 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
+  'Quesadilla':         'https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?w=600&q=80',
+  'Cheesy Ramen':       'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80',
+  'Pancake Stack':      'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+  'Solo Chai + Biscuit': 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'French Toast for One': 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80',
+  'Warm Oats + Raisins': 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Egg on Toast':       'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=80',
+  'Granola Bowl':       'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Pizza for One':      'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+  'Pasta Carbonara':    'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80',
+  'Club Sandwich':      'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80',
+  'Comfort Soup':       'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80',
+  'Biryani Solo':       'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
+  'Masala Chai + Pakora': 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Warm Maggi':         'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80',
+  'Warm Milk + Cardamom': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80',
+  'Banana Halwa':       'https://images.unsplash.com/photo-1602253057119-44d745d9b860?w=600&q=80',
+  'Chai':               'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Cereal':             'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&q=80',
+  'Idli':               'https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&q=80',
+  'Smoothie':           'https://images.unsplash.com/photo-1490885578174-acda8905c2c6?w=600&q=80',
+  'Biscuits + Tea':     'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  'Thali':              'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Wrap':               'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80',
+  'Chole Bhature':      'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Dal Makhani + Naan': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+  'Meal Deal':          'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80',
+  'Chai + Samosa':      'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Loaded Fries':       'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80',
+  'Pizza Slice':        'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+  'Vada Pav':           'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Chips':              'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80',
+  'Bread + Anything':   'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80',
+  'Cheese':             'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80',
+  'Biscuits':           'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80',
+  'Pepper Rasam':       'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80',
+  'Garlic Pickle + Roti': 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80',
+  'Maggi with Extra Chilli': 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80',
+  'Surprise Smoothie':  'https://images.unsplash.com/photo-1490885578174-acda8905c2c6?w=600&q=80',
+  'Pani Puri with Twist': 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Chaat Surprise':     'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&q=80',
+  'Whatever\'s in the Fridge': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80',
+  'Whatever\'s Delivered Fastest': 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80',
+  'Spicy Poha':         'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&q=80',
+  'Almond Milk Latte':  'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
+  'Banana Smoothie':    'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=600&q=80',
+};
+
+const DEFAULT_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80';
+
+/* ─── FOOD DATA ─── */
+const FOODS = {
+  Happy:{Morning:[{n:'Acai Bowl',d:'Thick, fruity, energetic — just like you.'},{n:'Masala Omelette',d:'Spicy eggs to match your sunny mood.'},{n:'Mango Smoothie',d:'Pure tropical joy in a glass.'},{n:'Avocado Toast',d:'Millennial happiness on sourdough.'},{n:'Poha',d:'Light, fluffy, and joyfully simple.'},{n:'Pancakes',d:'Stack them high, life is good.'},{n:'Fresh Fruit Bowl',d:'Vibrant colours for a vibrant you.'},{n:'Cold Brew',d:'Smooth energy to ride your wave.'}],Afternoon:[{n:'Sushi Platter',d:'Treat yourself — you deserve it.'},{n:'Tacos',d:'Three tacos = triple the happiness.'},{n:'Pasta Arrabbiata',d:'Fiery pasta for a fired-up mood.'},{n:'Caesar Salad',d:'Crisp, classic, chef-approved joy.'},{n:'Paneer Tikka',d:'Smoky, juicy, unapologetically bold.'},{n:'Falafel Wrap',d:'A globe-trotting bite of happiness.'},{n:'Smoothie Bowl',d:'Instagram-worthy, mouth-feel-worthy.'},{n:'Chicken Biryani',d:'The answer to all questions.'}],Evening:[{n:'Pizza',d:'The universal symbol of a good time.'},{n:'Pani Puri',d:'Burst after burst of pure bliss.'},{n:'Nachos & Salsa',d:'Crunch your way to a great evening.'},{n:'Spring Rolls',d:'Light and crispy for a light mood.'},{n:'Butter Chicken',d:'Rich, warming, and utterly satisfying.'},{n:'Chaat',d:'Tangy, sweet, spicy — just like happiness.'},{n:'Fries & Dip',d:'Simple pleasures hit different.'},{n:'Momos',d:'Plump little bundles of joy.'}],Night:[{n:'Ice Cream',d:'The original mood lifter.'},{n:'Waffles',d:'Crispy grids of pure delight.'},{n:'Biryani',d:'End the night on a royal note.'},{n:'Mac & Cheese',d:'Cheesy, gooey, no-regrets happiness.'},{n:'Dark Chocolate',d:'A square of serotonin, scientifically.'},{n:'Hot Cocoa',d:'Liquid warmth for a golden mood.'},{n:'Mango Kulfi',d:'Chilled happiness on a stick.'},{n:'Loaded Fries',d:'Because tonight deserves extra.'}]},
+  Sad:{Morning:[{n:'Maggi',d:'The OG comfort food. No questions asked.'},{n:'Masala Chai',d:'Sip slowly. Let it warm from inside.'},{n:'Khichdi',d:'Soft, gentle, like a hug in a bowl.'},{n:'Banana Shake',d:'Serotonin boost in 2 minutes.'},{n:'Toast with Jam',d:'Simple comfort on a hard morning.'},{n:'Poha',d:'Soft grains, easy on a heavy heart.'},{n:'Upma',d:'Homey and grounding when you need it.'},{n:'Oats with Honey',d:'Slow fuel for a slow morning.'}],Afternoon:[{n:'Dal Rice',d:'The meal that feels like home.'},{n:'Grilled Cheese',d:'Golden, melty, unconditionally good.'},{n:'Tomato Soup',d:'Like a warm hand on your shoulder.'},{n:'Curd Rice',d:'Cool and comforting — a southern hug.'},{n:'Aloo Paratha',d:'Buttery and reassuring.'},{n:'Rajma Chawal',d:'Thick, hearty — a soul meal.'},{n:'Pasta with Butter',d:'Simple. Reliable. Always there for you.'},{n:'Sambar Idli',d:'Soft pillows in a savoury bath.'}],Evening:[{n:'Hot Chocolate',d:'Melted comfort in a mug.'},{n:'Cheese Pizza',d:'Pull-apart strings of solace.'},{n:'Pakora + Chai',d:'The rainy day classic. Works every time.'},{n:'Biryani',d:'Let the aroma lift your spirits.'},{n:'Ramen',d:'Slurp away the sadness.'},{n:'Mac & Cheese',d:'Cheese fixes things. It just does.'},{n:'Garlic Bread',d:'Crispy edges and warm insides — like good memories.'},{n:'Momos with Chutney',d:'Soft, steamy, and reliable.'}],Night:[{n:'Maggi at Midnight',d:'A timeless tradition for tough nights.'},{n:'Ice Cream Tub',d:'No judgement. Just eat it.'},{n:'Khichdi',d:'The comfort of home in every spoon.'},{n:'Warm Milk + Banana',d:'Sleep-inducing comfort for a tired soul.'},{n:'Cheese Toast',d:'Five minutes. Pure golden comfort.'},{n:'Halwa',d:'Sweet, desi, and deeply soothing.'},{n:'Chocolate Brownie',d:'Dense, rich, and on your side.'},{n:'Cup Noodles',d:'Humble, warm, always available.'}]},
+  Stressed:{Morning:[{n:'Green Smoothie',d:'Chlorophyll-powered calm.'},{n:'Banana + Peanut Butter',d:'Magnesium for your tight shoulders.'},{n:'Avocado Toast',d:'Healthy fats = less cortisol.'},{n:'Masala Omelette',d:'Protein to power through the chaos.'},{n:'Cold Brew',d:'Slow-release caffeine. Controlled chaos.'},{n:'Granola + Yoghurt',d:'Crunch your way to focus.'},{n:'Idli + Coconut Chutney',d:'Gentle on the gut when stress is not.'},{n:'Oats Porridge',d:'Steady energy, steady nerves.'}],Afternoon:[{n:'Quinoa Bowl',d:'Fuelling your fight against deadlines.'},{n:'Lemon Rice',d:'Bright and tangy to cut through the fog.'},{n:'Grilled Chicken Wrap',d:'Lean protein keeps the panic lean too.'},{n:'Fruit Chaat',d:'A sweet reset mid-chaos.'},{n:'Dal + Roti',d:'The backbone of getting things done.'},{n:'Palak Paneer',d:'Iron for the warrior in you.'},{n:'Sprout Salad',d:'Crunch and clarity in every bite.'},{n:'Chicken Biryani',d:'Focused eating = focused working.'}],Evening:[{n:'Herbal Tea + Biscuits',d:'Press pause. Breathe. Sip.'},{n:'Dark Chocolate',d:'Cortisol-crushing, science-backed.'},{n:'Nuts & Dried Fruit',d:'Snack your way to calm.'},{n:'Popcorn',d:'Mindless munching as a coping strategy.'},{n:'Rajma',d:'Tryptophan-rich — your brain will thank you.'},{n:'Ginger Lemon Tea',d:'Anti-inflammatory and anti-anxiety.'},{n:'Hummus + Pita',d:'Slow carbs to slow your breathing.'},{n:'Dosa',d:'Golden and crispy — a small win.'}],Night:[{n:'Warm Milk',d:'Tryptophan. The natural sedative.'},{n:'Chamomile Tea',d:'The world can wait. Sip this first.'},{n:'Banana',d:'Potassium = muscle relaxation. Yes, really.'},{n:'Dark Chocolate',d:"One square. That's all you need."},{n:'Khichdi',d:'Simplicity when life is anything but.'},{n:'Curd Rice',d:'Cool probiotic calm for the gut-brain axis.'},{n:'Almond Milk Latte',d:'Decaf ritual to signal end of day.'},{n:'Oats Cookie',d:'One cookie, one deep breath.'}]},
+  Annoyed:{Morning:[{n:'Spicy Masala Chai',d:'Channel the fire outward.'},{n:'Masala Omelette',d:'Crack eggs. Aggressively.'},{n:'Chilli Paratha',d:'Spicy enough to match your mood.'},{n:'Medu Vada',d:'Crispy and satisfying — like a comeback.'},{n:'Spicy Poha',d:'Kick the day with kick in your food.'},{n:'Ginger Shot',d:'A sharp jolt to reset.'},{n:'Aloo Puri',d:'Fried therapy, basically.'},{n:'Masala Dosa',d:'Big, bold, and filling.'}],Afternoon:[{n:'Spicy Biryani',d:"Give your taste buds something to fight."},{n:'Pepper Chicken',d:'All the heat, all the release.'},{n:'Hot Wings',d:"Tear into it. You'll feel better."},{n:'Schezwan Fried Rice',d:'Turn that heat up a notch.'},{n:'Chilli Paneer',d:'Indo-Chinese therapy.'},{n:'Pav Bhaji',d:'Mash it out. Like your feelings.'},{n:'Mutton Curry',d:'Bold and unapologetic.'},{n:'Samosa',d:'Crunchy enough to forget the annoyance.'}],Evening:[{n:'Spicy Momos',d:'Dunk in chilli sauce. Repeat.'},{n:'Jalapeño Pizza',d:'Fire on fire — oddly therapeutic.'},{n:'Pani Puri',d:'Spicy water that fixes everything.'},{n:'Bhel Puri',d:'Toss it all together like you want to.'},{n:'Spicy Ramen',d:"Slurp aggressively. No one's watching."},{n:'Chaat',d:'Punchy flavours to punch through the mood.'},{n:'Corn on the Cob',d:'Gnaw on something. Literally.'},{n:'Spicy Nachos',d:'The crunch is cathartic.'}],Night:[{n:'Maggi with Extra Chilli',d:'Your classic anger management tool.'},{n:'Spicy Chocolate',d:'Chilli + chocolate = controlled chaos.'},{n:'Hot Toddy Tea',d:'Warm yourself down from the inside.'},{n:'Spicy Cheese Toast',d:'Melt the mood away.'},{n:'Instant Ramen',d:'Fast, furious, and filling.'},{n:'Spicy Chips',d:'Crunch it out.'},{n:'Garlic Pickle + Roti',d:'Pungent, strong, like your energy.'},{n:'Pepper Rasam',d:'Ancient South Indian stress relief.'}]},
+  Fear:{Morning:[{n:'Warm Oats',d:'Gentle fuel for a nervous system.'},{n:'Ginger Tea',d:'Ginger calms nausea and nerves both.'},{n:'Banana',d:'Soft, safe, always reliable.'},{n:'Idli + Coconut Chutney',d:'Cosy and deeply familiar.'},{n:'Toast',d:'Simple enough to eat when anxious.'},{n:'Curd Rice',d:'Cool and grounding.'},{n:'Poha',d:'Light and non-threatening.'},{n:'Apple + Peanut Butter',d:'Steady blood sugar = steadier nerves.'}],Afternoon:[{n:'Dal Rice',d:'Safe, predictable, always comforting.'},{n:'Grilled Chicken',d:'Protein to anchor you.'},{n:'Palak Dal',d:'Iron and calm in one bowl.'},{n:'Khichdi',d:"The meal equivalent of a safety blanket."},{n:'Roti + Sabzi',d:'Home food. The real comfort.'},{n:'Curd Rice',d:'Probiotic calm for the gut.'},{n:'Coconut Water',d:'Natural electrolytes for the shaky feeling.'},{n:'Vegetable Soup',d:'Clear, warm, and reassuring.'}],Evening:[{n:'Chamomile Tea',d:'A floral hug for anxious evenings.'},{n:'Kheer',d:'Sweet, warm, grandma-approved.'},{n:'Hot Chocolate',d:'Sip by sip, breathe by breath.'},{n:'Momos',d:'Soft and gentle — no surprises.'},{n:'Popcorn',d:'Mindless munching helps anxiety.'},{n:'Banana Shake',d:'Magnesium + potassium = relief.'},{n:'Bread Pudding',d:'Warm, custardy, safe.'},{n:'Nuts',d:"Omega-3s to calm the storm in your head."}],Night:[{n:'Warm Milk + Honey',d:'Ancient remedy for ancient fears.'},{n:'Banana',d:'Tryptophan for a calmer brain.'},{n:'Lavender Latte',d:'Floral and soothing for the restless.'},{n:'Dark Chocolate',d:'Magnesium to relax tense muscles.'},{n:'Oats Cookie',d:'A soft bite before sleep.'},{n:'Chamomile Tea',d:"Nature's anxiety pill."},{n:'Kheer',d:'Sweet dreams start here.'},{n:'Light Khichdi',d:'Easy to digest, easy on the nerves.'}]},
+  Depressed:{Morning:[{n:'Maggi',d:'No effort required. That\'s okay today.'},{n:'Masala Chai',d:"Just one cup. That's enough to start."},{n:'Banana',d:'Zero prep. Instant serotonin.'},{n:'Toast',d:"The simplest thing. The right thing."},{n:'Curd Rice',d:'Cool, easy, and nourishing without trying.'},{n:'Upma',d:'If someone made it for you, let them.'},{n:'Poha',d:'Soft and not overwhelming.'},{n:'Oats with Honey',d:'Dopamine-supporting tryptophan inside.'}],Afternoon:[{n:'Dal Rice',d:'A meal that needs no explanation.'},{n:'Rajma Chawal',d:'The hug on a plate your heart needs.'},{n:'Roti + Sabzi',d:'Basic, dependable, and enough.'},{n:'Biryani',d:"Let someone else cook and let it be good."},{n:'Sambar Idli',d:'Textures to pull you back to sensation.'},{n:'Butter Chicken',d:'Soft and generous — like a good day should be.'},{n:'Tomato Soup',d:'Warm and uncomplicated.'},{n:'Mac & Cheese',d:'No cooking, no judgement.'}],Evening:[{n:'Ice Cream',d:"You don't need a reason."},{n:'Pizza',d:'Deliver something good today.'},{n:'Hot Chocolate',d:'Hold the mug. Feel the warmth.'},{n:'Garlic Bread',d:'Crispy edges = small wins.'},{n:'Waffles',d:'Golden. Structured. A little sweet.'},{n:'Momos',d:'Soft parcels of simple pleasure.'},{n:'Cheese Toast',d:'Five ingredients away from feeling a bit better.'},{n:'Ramen',d:'A bowl that asks nothing of you.'}],Night:[{n:'Maggi at Midnight',d:'The safest late-night comfort.'},{n:'Warm Milk',d:'An act of self-care for tonight.'},{n:'Ice Cream Tub',d:"In bed, in the dark. No rules."},{n:'Dark Chocolate',d:'Endorphins, even if small ones.'},{n:'Khichdi',d:'Nourishing yourself is enough.'},{n:'Cup Noodles',d:"It counts. You ate. Good."},{n:'Cheese Toast',d:'Because someone (you) made something good.'},{n:'Banana Shake',d:"Blend it. Drink it. That's enough."}]},
+  Surprised:{Morning:[{n:'Shakshuka',d:'Eggs in a pool of surprise — fitting.'},{n:'French Toast',d:'Unexpected indulgence before noon.'},{n:'Exotic Fruit Platter',d:'Dragon fruit, starfruit, jackfruit — go wild.'},{n:'Avocado Eggs Benedict',d:'Fancy and unexpected for a weekday.'},{n:'Masala French Press',d:'Spiced coffee to match the surprise.'},{n:'Coconut Pancakes',d:'A tropical twist on the familiar.'},{n:'Stuffed Paratha',d:"What's inside? You'll find out."},{n:'Surprise Smoothie',d:'Blend whatever you have — bold choices.'}],Afternoon:[{n:'Fusion Bowl',d:'Mexican + Indian + Japanese = your life right now.'},{n:'Sushi Burrito',d:'Two great things. One unexpected package.'},{n:'Korean BBQ Bowl',d:'Bold, unexpected, completely delicious.'},{n:'Poke Bowl',d:'As colourful as your current moment.'},{n:'Thai Curry',d:'Aromatic and totally surprising.'},{n:'Loaded Burrito',d:'Packed with more than you expected.'},{n:'Birria Tacos',d:'Dip. Bite. Mind blown.'},{n:'Chaat Surprise',d:'Every bite different from the last.'}],Evening:[{n:'Cheese Fondue',d:'Communal, messy, and memorable.'},{n:'Loaded Nachos',d:'More toppings than you planned for.'},{n:'Tapas Platter',d:'Small plates = many surprises.'},{n:'Pani Puri with Twist',d:'Unexpected flavours in the littlest shell.'},{n:'Mixed Platter',d:"Because you can't decide and that's fine."},{n:'Truffle Fries',d:'Regular fries? Elevated. Like today.'},{n:'Dim Sum Selection',d:'Reach in, grab one, see what you get.'},{n:'Bhel Puri',d:'A chaotic mix — just like you right now.'}],Night:[{n:'Midnight Waffle Stack',d:'Stacked high and unexpected.'},{n:'Cookie Dough Ice Cream',d:'Chunks of surprise in every scoop.'},{n:'Loaded Brownie Sundae',d:'Too much of a good thing?'},{n:'Late Night Biriyani',d:"Nobody expected this. Nobody's complaining."},{n:'Pav Bhaji',d:'Comfort food at an unexpected hour.'},{n:'Quesadilla',d:'Flip it. Surprise yourself.'},{n:'Cheesy Ramen',d:'An unholy combination that works.'},{n:'Pancake Stack',d:'Dessert for dinner? Why not.'}]},
+  Lonely:{Morning:[{n:'Masala Chai',d:'One cup, one moment, just for you.'},{n:'French Toast for One',d:'Golden slices of self-care.'},{n:'Banana Smoothie',d:'Simple, smooth, self-sufficient.'},{n:'Poha',d:'Quiet morning ritual that holds.'},{n:'Warm Oats + Raisins',d:'Every raisin is company.'},{n:'Egg on Toast',d:"One egg. One slice. Enough."},{n:'Masala Dosa',d:"Crispy and satisfying on your own."},{n:'Granola Bowl',d:'Layer it up. You get to choose everything.'}],Afternoon:[{n:'Pizza for One',d:"You don't need to share."},{n:'Ramen',d:'A bowl that wraps around you.'},{n:'Pasta Carbonara',d:"Rich, indulgent, made entirely for you."},{n:'Dal Rice',d:'The comforting familiar, always available.'},{n:'Butter Chicken',d:'Warm and surrounding.'},{n:'Mac & Cheese',d:'The universal single-serve comfort.'},{n:'Pav Bhaji',d:"A crowd-pleasing meal even when it's just you."},{n:'Club Sandwich',d:'Layered with good things, like you.'}],Evening:[{n:'Hot Chocolate',d:"A mug to hold onto when the evening gets quiet."},{n:'Pizza',d:'The only pair that rivals any company.'},{n:'Comfort Soup',d:"Because warm helps when empty doesn't."},{n:'Garlic Bread',d:'Eat it all. No sharing required.'},{n:'Biryani Solo',d:'A full meal of fullness.'},{n:'Cheese Toast',d:'Golden on both sides. Like this moment will be.'},{n:'Masala Chai + Pakora',d:'A rainy evening ritual for one.'},{n:'Momos',d:'Little dumplings of self-company.'}],Night:[{n:'Warm Maggi',d:'Midnight companionship in 2 minutes.'},{n:'Ice Cream Tub',d:"Not the whole tub. But maybe the whole tub."},{n:'Cup Noodles',d:"Humble, hot, and always there."},{n:'Warm Milk + Cardamom',d:'Sip and let the quiet be gentle.'},{n:'Khichdi',d:"The solitary diner's best friend."},{n:'Cheese Toast',d:'Because someone (you) made something good.'},{n:'Dark Chocolate',d:'One piece. You deserve that much.'},{n:'Banana Halwa',d:'Sweet warmth for the solo hours.'}]},
+  Idk:{Morning:[{n:"Whatever's in the Fridge",d:'Mystery breakfast. Could be amazing.'},{n:'Chai',d:'When in doubt, chai.'},{n:'Cereal',d:'Low commitment, surprisingly good.'},{n:'Idli',d:'Soft, safe, and asks nothing of you.'},{n:'Banana + Peanut Butter',d:"A no-brainer for a no-decision day."},{n:'Smoothie',d:'Blend whatever. No wrong answer.'},{n:'Biscuits + Tea',d:'The laziest and most perfect morning.'},{n:'Upma',d:"Reliable when you can't decide anything else."}],Afternoon:[{n:'Thali',d:'Someone else decided. You just eat.'},{n:'Biryani',d:'The answer when the question is unclear.'},{n:'Pizza',d:"You don't need to know what you want. Pizza does."},{n:'Wrap',d:'Everything tucked in. Life organises itself.'},{n:'Chole Bhature',d:'A bold choice for an undefined mood.'},{n:'Dal Makhani + Naan',d:"The safe bet that never disappoints."},{n:'Meal Deal',d:"Let the menu decide. You're off duty."},{n:'Masala Dosa',d:'Crispy outside, decided inside.'}],Evening:[{n:'Chaat',d:'Chaotic flavours for a chaotic mood.'},{n:'Momos',d:'Plump little decisions made for you.'},{n:'Chai + Samosa',d:"The Indian default. It's always right."},{n:'Loaded Fries',d:'No decision needed. Just eat.'},{n:'Pizza Slice',d:'One slice at a time.'},{n:'Bhel Puri',d:'A mix of everything, just like you today.'},{n:'Vada Pav',d:"Mumbai's answer to every question."},{n:'Popcorn',d:'Background food for an undefined evening.'}],Night:[{n:'Maggi',d:"When you don't know what you want, you know."},{n:'Chips',d:'Mindless snacking for a mindless moment.'},{n:'Ice Cream',d:'The non-decision that always works out.'},{n:"Whatever's Delivered Fastest",d:'Your body knows before your brain does.'},{n:'Bread + Anything',d:'Spread, dip, or eat plain. Still works.'},{n:'Instant Ramen',d:'5 minutes. No thoughts required.'},{n:'Cheese',d:'Just eat cheese. Directly. From the packet.'},{n:'Biscuits',d:'Midnight dunking — the true default mode.'}]},
+};
+
+const VIBE_LINES = {
+  Happy:['You\'re glowing. Feed that energy 🌟','Big mood! Let\'s make it bigger 🎉','Happy hour starts now 🥳'],
+  Sad:['It\'s okay. Food gets it 🫂','A good meal won\'t fix it, but it helps 💙','Let\'s start with something warm 🍜'],
+  Stressed:['Breathe. Then eat 🌿','Fuel the fight, not the panic ⚡','One meal at a time 🧘'],
+  Annoyed:['Let it out. In food form 🌶️','Channel that energy into spice 🔥','Eat aggressively. Recover calmly 😤'],
+  Fear:['Safe choices for when nothing feels safe 🫶','Comfort first, courage next 🌙','You\'re okay. Start with something gentle 🍵'],
+  Depressed:['No performance required here 💜','Just eat something. That\'s the whole goal 🫕','We\'re rooting for you 🌱'],
+  Surprised:['Plot twist! Your food matches the energy 😲','Life\'s surprising — your dinner should be too 🎲','Roll with it 🌀'],
+  Lonely:['The best company right now: good food 🫂','Solo dining, full flavour 🌙','This one\'s all yours 💌'],
+  Idk:['When in doubt, eat well 🤷','Let fate decide 🎯','No mood? No problem 🫙'],
+};
+
+function getDeliveryLinks(foodName) {
+  const q = encodeURIComponent(foodName);
+  return [
+    {label:'Swiggy',cls:'dl-swiggy',url:`https://www.swiggy.com/search?query=${q}`},
+    {label:'Zomato',cls:'dl-zomato',url:`https://www.zomato.com/search?q=${q}`},
+    {label:'Zepto Café',cls:'dl-zepto',url:`https://www.zeptonow.com/search?query=${q}`},
+  ];
+}
+
+
+
+function getTimeslot(){const h=new Date().getHours();if(h>=6&&h<12)return'Morning';if(h>=12&&h<17)return'Afternoon';if(h>=17&&h<21)return'Evening';return'Night';}
+function getTimeslotEmoji(s){return{Morning:'🌅',Afternoon:'☀️',Evening:'🌆',Night:'🌙'}[s];}
+
+let currentMood='',currentEmoji='',currentAccent='';
+const shown={};
+
+function selectMood(mood,emoji,accent){
+  currentMood=mood;currentEmoji=emoji;currentAccent=accent;
+  showLoader();
+}
+
+function showLoader(){
+  const loader=document.getElementById('loader');
+  loader.classList.add('active');
+  document.getElementById('loaderEmoji').textContent=currentEmoji;
+  const msgs=['Reading your vibes...','Consulting the food oracle...','Sniffing out the perfect meal...','Almost there 🍽️'];
+  let i=0;
+  const lt=document.getElementById('loaderText');
+  lt.textContent=msgs[0];
+  const iv=setInterval(()=>{i++;if(msgs[i])lt.textContent=msgs[i];},350);
+  const fill=document.getElementById('loadFill');
+  fill.style.animation='none';fill.getBoundingClientRect();fill.style.animation='';
+  setTimeout(()=>{clearInterval(iv);loader.classList.remove('active');showPage2();},1500);
+}
+
+function showPage2(){
+  const slot=getTimeslot();
+  document.body.style.background='#000';
+  document.getElementById('page1').style.display='none';
+  const p2=document.getElementById('page2');p2.classList.add('active');
+  const tag=document.getElementById('moodTag');
+  tag.style.background='#fff';
+  tag.style.color='#000';
+  tag.textContent=`${currentEmoji} ${currentMood}`;
+  document.getElementById('timeTag').textContent=`• ${getTimeslotEmoji(slot)} ${slot}`;
+  const lines=VIBE_LINES[currentMood];
+  document.getElementById('vibeLine').innerHTML=lines[Math.floor(Math.random()*lines.length)];
+  renderCards(slot);
+}
+
+function getImg(name){return FOOD_IMAGES[name]||DEFAULT_IMG;}
+
+function renderCards(slot){
+  const key=`${currentMood}_${slot}`;
+  if(!shown[key])shown[key]=[];
+  const pool=FOODS[currentMood][slot];
+  let available=pool.filter((_,i)=>!shown[key].includes(i));
+  if(available.length<5){shown[key]=[];available=pool;}
+  const shuffled=[...available].sort(()=>Math.random()-0.5).slice(0,5);
+  shuffled.forEach(item=>{const idx=pool.indexOf(item);if(!shown[key].includes(idx))shown[key].push(idx);});
+  const grid=document.getElementById('foodGrid');
+  grid.innerHTML='';
+  shuffled.forEach((food,i)=>{
+    const [c1,c2]=CARD_COLOURS[i%CARD_COLOURS.length];
+    const card=document.createElement('div');
+    card.className='food-card';
+    card.style.animationDelay=`${i*0.09}s`;
+    card.innerHTML=`
+      <div class="card-img-wrap">
+        <img class="card-img" src="${getImg(food.n)}" alt="${food.n}" loading="lazy" onerror="this.src='${DEFAULT_IMG}'">
+        <div class="card-img-overlay"></div>
+        <div class="card-colour-bar" style="background:linear-gradient(90deg,${c1},${c2})"></div>
+      </div>
+      <div class="card-body">
+        <div class="food-name">${food.n}</div>
+        <div class="food-desc">${food.d}</div>
+        <div class="order-label">Order on →</div>
+        <div class="delivery-links">${getDeliveryLinks(food.n).map(d=>`<a href="${d.url}" target="_blank" class="dl-link ${d.cls}">${d.label}</a>`).join('')}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function shuffleCards(){
+  const grid=document.getElementById('foodGrid');
+  grid.classList.add('flipping');
+  setTimeout(()=>{grid.classList.remove('flipping');renderCards(getTimeslot());},200);
+}
+
+function goBack(){
+  document.body.style.background='';
+  document.getElementById('page2').classList.remove('active');
+  document.getElementById('page1').style.display='flex';
+}
+
+(function(){
+  const slot=getTimeslot();
+  const t=new Date();
+  const h=t.getHours()%12||12;
+  const m=String(t.getMinutes()).padStart(2,'0');
+  const ap=t.getHours()>=12?'PM':'AM';
+  document.getElementById('timeslot-badge').textContent=`${h}:${m} ${ap} — ${slot}`;
+})();
+</script>
+</body>
+</html>
